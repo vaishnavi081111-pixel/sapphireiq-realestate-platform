@@ -1,122 +1,111 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
 
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  Link,
+} from "react-router-dom";
+
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import PropertiesPage from "./pages/properties/PropertiesPage";
+import PropertyDetailsPage from "./pages/properties/PropertyDetailsPage";
+
+function MainLayout() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+    <> 
+      <Navbar />
+      <Outlet />
+      <Footer />
     </>
-  )
+  );
 }
 
-export default App
+function HomePage() {
+  return (
+    <main>
+      <section className="flex min-h-[75vh] items-center bg-slate-900 px-5 text-white">
+        <div className="mx-auto w-full max-w-7xl">
+          <p className="mb-4 font-semibold text-blue-400">
+            WELCOME TO SAPPHIREIQ REAL ESTATE
+          </p>
+
+          <h1 className="max-w-3xl text-4xl font-bold leading-tight md:text-6xl">
+            Find Your Perfect Property With Confidence
+          </h1>
+
+          <p className="mt-6 max-w-xl text-lg text-slate-300">
+            Discover properties, explore opportunities and
+            find a place that feels like home.
+          </p>
+
+          <Link
+            to="/properties"
+            className="mt-8 inline-block rounded-lg bg-blue-600 px-7 py-3 font-semibold text-white hover:bg-blue-700"
+          >
+            Explore Properties
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function AboutPage() {
+  return (
+    <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-20">
+      <h1 className="text-4xl font-bold">About SapphireIQ</h1>
+      <p className="mt-5 max-w-2xl text-slate-600">
+        SapphireIQ helps people discover properties and
+        explore real estate opportunities with confidence.
+      </p>
+    </main>
+  );
+}
+
+function ContactPage() {
+  return (
+    <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-20">
+      <h1 className="text-4xl font-bold">Contact Us</h1>
+      <p className="mt-5 text-slate-600">
+        Have questions? Get in touch with our team.
+      </p>
+    </main>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <main className="flex min-h-[60vh] flex-col items-center justify-center">
+      <h1 className="text-5xl font-bold">404</h1>
+      <p className="mt-3 text-slate-600">
+        Page not found.
+      </p>
+      <Link to="/" className="mt-5 text-blue-600">
+        Back to Home
+      </Link>
+    </main>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/properties" element={<PropertiesPage />} />
+          <Route
+            path="/properties/:id"
+            element={<PropertyDetailsPage />}
+          />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
