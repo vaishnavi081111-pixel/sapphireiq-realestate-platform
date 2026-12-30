@@ -48,12 +48,68 @@ const createProperty = async (req, res, next) => {
   }
 };
 
-// @desc    Get all properties
+
+// @desc    Get all properties with search filters
 // @route   GET /api/properties
 // @access  Public
 const getProperties = async (req, res, next) => {
   try {
-    const properties = await Property.find({ isAvailable: true })
+    const {
+      city,
+      propertyType,
+      minPrice,
+      maxPrice,
+      bedrooms,
+    } = req.query;
+          if (
+      (minPrice !== undefined &&
+        (!Number.isFinite(Number(minPrice)) || Number(minPrice) < 0)) ||
+      (maxPrice !== undefined &&
+        (!Number.isFinite(Number(maxPrice)) || Number(maxPrice) < 0)) ||
+      (minPrice !== undefined &&
+        maxPrice !== undefined &&
+        Number(minPrice) > Number(maxPrice)) ||
+      (bedrooms !== undefined &&
+        (!Number.isInteger(Number(bedrooms)) || Number(bedrooms) < 0))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid search filter values",
+      });
+    }
+
+    const filter = {
+      isAvailable: true,
+    };
+
+    if (city) {
+      filter.city = {
+        $regex: city,
+        $options: "i",
+      };
+    }
+
+    if (propertyType) {
+      filter.propertyType = propertyType;
+    }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      filter.price = {};
+
+      if (minPrice !== undefined) {
+        filter.price.$gte = Number(minPrice);
+      }
+
+      if (maxPrice !== undefined) {
+        filter.price.$lte = Number(maxPrice);
+      }
+    }
+
+    if (bedrooms !== undefined) {
+      filter.bedrooms = Number(bedrooms);
+    }
+
+    const properties = await Property.find(filter)
       .populate("owner", "name email")
       .sort({ createdAt: -1 });
 
@@ -66,6 +122,7 @@ const getProperties = async (req, res, next) => {
     next(error);
   }
 };
+
 
 // @desc    Get single property
 // @route   GET /api/properties/:id
