@@ -1,4 +1,5 @@
 
+
 const Appointment = require("../models/Appointment");
 const Property = require("../models/Property");
 
@@ -14,7 +15,6 @@ const createAppointment = async (req, res, next) => {
       message,
     } = req.body;
 
-    // Validate required fields
     if (!propertyId || !appointmentDate || !appointmentTime) {
       return res.status(400).json({
         success: false,
@@ -22,7 +22,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Validate MongoDB property ID
     if (!/^[0-9a-fA-F]{24}$/.test(propertyId)) {
       return res.status(400).json({
         success: false,
@@ -30,7 +29,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Validate appointment date
     const selectedDate = new Date(appointmentDate);
 
     if (
@@ -43,7 +41,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Validate time (24-hour format)
     if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(appointmentTime)) {
       return res.status(400).json({
         success: false,
@@ -51,7 +48,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Validate message
     if (
       message !== undefined &&
       (typeof message !== "string" || message.length > 500)
@@ -62,7 +58,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Find property
     const property = await Property.findById(propertyId);
 
     if (!property || !property.isAvailable) {
@@ -72,7 +67,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Prevent owners from booking their own property
     if (property.owner.toString() === req.user.id) {
       return res.status(400).json({
         success: false,
@@ -80,7 +74,6 @@ const createAppointment = async (req, res, next) => {
       });
     }
 
-    // Create appointment
     const appointment = await Appointment.create({
       property: propertyId,
       user: req.user.id,
@@ -99,6 +92,136 @@ const createAppointment = async (req, res, next) => {
   }
 };
 
+// @desc    Get appointments booked by logged-in user
+// @route   GET /api/appointments/my
+// @access  Private
+const getMyAppointments = async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find({
+      user: req.user.id,
+    })
+      .populate("property", "title price city address images")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: appointments.length,
+      appointments,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+// @desc    Get appointments for properties owned by logged-in user
+// @route   GET /api/appointments/host
+// @access  Private
+const getHostAppointments = async (req, res, next) => {
+  try {
+    // Find properties owned by the logged-in user
+    const properties = await Property.find({
+      owner: req.user.id,
+    }).select("_id");
+
+    const propertyIds = properties.map((property) => property._id);
+
+    // Find appointments for those properties
+    const appointments = await Appointment.find({
+      property: { $in: propertyIds },
+    })
+      .populate("property", "title price city address images")
+      .populate("user", "name email")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: appointments.length,
+      appointments,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+// @desc    Confirm or cancel an appointment
+// @route   PATCH /api/appointments/:id/status
+// @access  Private (Property Owner Only)
+const updateAppointmentStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    const { id } = req.params;
+
+    // Validate appointment ID
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID",
+      });
+    }
+
+    // Validate status
+    if (!["Confirmed", "Cancelled"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Status must be Confirmed or Cancelled",
+      });
+    }
+
+    // Find appointment and populate property owner
+    const appointment = await Appointment.findById(id).populate({
+      path: "property",
+      select: "owner title",
+    });
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    // Check property owner
+    if (appointment.property.owner.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to update this appointment",
+      });
+    }
+
+    // Only Pending appointments can be updated
+    if (
+  appointment.status === "Cancelled" ||
+  appointment.status === "Completed"
+) {
+  return res.status(400).json({
+    success: false,
+    message: "This appointment cannot be updated",
+  });
+}
+
+if (
+  appointment.status === "Confirmed" &&
+  status === "Confirmed"
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Appointment is already confirmed",
+  });
+}
+
+    appointment.status = status;
+    await appointment.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Appointment ${status.toLowerCase()} successfully`,
+      appointment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 module.exports = {
   createAppointment,
+  getMyAppointments,
+  getHostAppointments,
+  updateAppointmentStatus,
 };
