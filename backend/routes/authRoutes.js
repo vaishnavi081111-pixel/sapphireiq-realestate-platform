@@ -10,13 +10,19 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 
+const {
+  validateRegister,
+  validateLogin,
+} = require("../middleware/validateAuth");
+
 // Register
-router.post("/register", registerUser);
+router.post("/register", validateRegister, registerUser);
 
 // Login
-router.post("/login", loginUser);
+router.post("/login", validateLogin, loginUser);
 
-// Get logged-in user
+// Protected user profile
 router.get("/me", protect, getMe);
 
 module.exports = router;
+
