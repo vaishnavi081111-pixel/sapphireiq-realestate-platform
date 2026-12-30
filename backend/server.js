@@ -8,6 +8,7 @@ const {
   notFound,
   errorHandler,
 } = require("./utils/errorMiddleware");
+const appointmentRoutes = require("./routes/appointmentRoutes");
 
 const dns = require("node:dns");
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
@@ -45,6 +46,7 @@ app.use(cors({
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
+app.use("/api/appointments", appointmentRoutes);
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
