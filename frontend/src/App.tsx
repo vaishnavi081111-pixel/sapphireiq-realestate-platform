@@ -12,7 +12,7 @@ import Footer from "./components/layout/Footer";
 
 import PropertiesPage from "./pages/properties/PropertiesPage";
 import PropertyDetailsPage from "./pages/properties/PropertyDetailsPage";
-
+import MyAppointmentsPage from "./pages/appointments/MyAppointmentsPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
@@ -125,6 +125,11 @@ export default function App() {
               path="/dashboard"
               element={<DashboardPage />}
             />
+
+            <Route
+  path="/my-appointments"
+  element={<MyAppointmentsPage />}
+/>
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
