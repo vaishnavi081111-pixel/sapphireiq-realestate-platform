@@ -1,5 +1,4 @@
 
-
 import {
   BrowserRouter,
   Routes,
@@ -10,12 +9,19 @@ import {
 
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
+
 import PropertiesPage from "./pages/properties/PropertiesPage";
 import PropertyDetailsPage from "./pages/properties/PropertyDetailsPage";
 
+import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
+
+import ProtectedRoute from "./components/common/ProtectedRoute";
+
 function MainLayout() {
   return (
-    <> 
+    <>
       <Navbar />
       <Outlet />
       <Footer />
@@ -94,15 +100,33 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Authentication routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Main application routes */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<HomePage />} />
+
           <Route path="/properties" element={<PropertiesPage />} />
+
           <Route
             path="/properties/:id"
             element={<PropertyDetailsPage />}
           />
+
           <Route path="/about" element={<AboutPage />} />
+
           <Route path="/contact" element={<ContactPage />} />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/dashboard"
+              element={<DashboardPage />}
+            />
+          </Route>
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
