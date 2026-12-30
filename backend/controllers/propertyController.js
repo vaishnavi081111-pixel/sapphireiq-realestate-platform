@@ -1,6 +1,7 @@
 
 const Property = require("../models/Property");
-
+const { toFile } = require("@imagekit/nodejs");
+const imagekit = require("../config/imagekit");
 // @desc    Create a new property
 // @route   POST /api/properties
 // @access  Private
@@ -183,10 +184,42 @@ const deleteProperty = async (req, res, next) => {
   }
 };
 
+const uploadPropertyImages = async (req, res, next) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select at least one image",
+      });
+    }
+
+    const uploadedImages = await Promise.all(
+      req.files.map(async (file) => {
+        const uploaded = await imagekit.files.upload({
+          file: await toFile(file.buffer, file.originalname),
+          fileName: `${Date.now()}-${file.originalname}`,
+          folder: "/properties",
+        });
+
+        return uploaded.url;
+      })
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Property images uploaded successfully",
+      images: uploadedImages,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createProperty,
   getProperties,
   getPropertyById,
   updateProperty,
   deleteProperty,
+  uploadPropertyImages,
 };
