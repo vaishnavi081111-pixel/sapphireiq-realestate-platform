@@ -10,9 +10,11 @@ import {
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 
+import HostAppointmentsPage from "./pages/appointments/HostAppointmentsPage";
 import PropertiesPage from "./pages/properties/PropertiesPage";
 import PropertyDetailsPage from "./pages/properties/PropertyDetailsPage";
 import MyAppointmentsPage from "./pages/appointments/MyAppointmentsPage";
+
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
@@ -63,6 +65,7 @@ function AboutPage() {
   return (
     <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-20">
       <h1 className="text-4xl font-bold">About SapphireIQ</h1>
+
       <p className="mt-5 max-w-2xl text-slate-600">
         SapphireIQ helps people discover properties and
         explore real estate opportunities with confidence.
@@ -75,6 +78,7 @@ function ContactPage() {
   return (
     <main className="mx-auto min-h-[60vh] max-w-7xl px-5 py-20">
       <h1 className="text-4xl font-bold">Contact Us</h1>
+
       <p className="mt-5 text-slate-600">
         Have questions? Get in touch with our team.
       </p>
@@ -86,9 +90,11 @@ function NotFoundPage() {
   return (
     <main className="flex min-h-[60vh] flex-col items-center justify-center">
       <h1 className="text-5xl font-bold">404</h1>
+
       <p className="mt-3 text-slate-600">
         Page not found.
       </p>
+
       <Link to="/" className="mt-5 text-blue-600">
         Back to Home
       </Link>
@@ -127,9 +133,14 @@ export default function App() {
             />
 
             <Route
-  path="/my-appointments"
-  element={<MyAppointmentsPage />}
-/>
+              path="/my-appointments"
+              element={<MyAppointmentsPage />}
+            />
+
+            <Route
+              path="/host-appointments"
+              element={<HostAppointmentsPage />}
+            />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

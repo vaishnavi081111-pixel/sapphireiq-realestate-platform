@@ -8,6 +8,7 @@ import {
   Building2,
   Search,
   LogOut,
+  CalendarCheck,
 } from "lucide-react";
 
 const DashboardPage = () => {
@@ -104,6 +105,17 @@ const DashboardPage = () => {
               <Search size={18} />
               Explore Properties
             </Link>
+
+            {/* Host-only Appointment Management */}
+            {user?.role === "host" && (
+              <Link
+                to="/host-appointments"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
+              >
+                <CalendarCheck size={18} />
+                Manage Appointments
+              </Link>
+            )}
 
             <Link
               to="/"
