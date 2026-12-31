@@ -1,5 +1,4 @@
 
-
 const Appointment = require("../models/Appointment");
 const Property = require("../models/Property");
 
@@ -112,19 +111,18 @@ const getMyAppointments = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc    Get appointments for properties owned by logged-in user
 // @route   GET /api/appointments/host
 // @access  Private
 const getHostAppointments = async (req, res, next) => {
   try {
-    // Find properties owned by the logged-in user
     const properties = await Property.find({
       owner: req.user.id,
     }).select("_id");
 
     const propertyIds = properties.map((property) => property._id);
 
-    // Find appointments for those properties
     const appointments = await Appointment.find({
       property: { $in: propertyIds },
     })
@@ -141,6 +139,7 @@ const getHostAppointments = async (req, res, next) => {
     next(error);
   }
 };
+
 // @desc    Confirm or cancel an appointment
 // @route   PATCH /api/appointments/:id/status
 // @access  Private (Property Owner Only)
@@ -157,7 +156,7 @@ const updateAppointmentStatus = async (req, res, next) => {
       });
     }
 
-    // Validate status
+    // Validate requested status
     if (!["Confirmed", "Cancelled"].includes(status)) {
       return res.status(400).json({
         success: false,
@@ -178,7 +177,15 @@ const updateAppointmentStatus = async (req, res, next) => {
       });
     }
 
-    // Check property owner
+    // Check whether the property still exists
+    if (!appointment.property) {
+      return res.status(404).json({
+        success: false,
+        message: "The property associated with this appointment no longer exists",
+      });
+    }
+
+    // Verify property ownership
     if (appointment.property.owner.toString() !== req.user.id) {
       return res.status(403).json({
         success: false,
@@ -186,26 +193,27 @@ const updateAppointmentStatus = async (req, res, next) => {
       });
     }
 
-    // Only Pending appointments can be updated
+    // Prevent changes to cancelled or completed appointments
     if (
-  appointment.status === "Cancelled" ||
-  appointment.status === "Completed"
-) {
-  return res.status(400).json({
-    success: false,
-    message: "This appointment cannot be updated",
-  });
-}
+      appointment.status === "Cancelled" ||
+      appointment.status === "Completed"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "This appointment cannot be updated",
+      });
+    }
 
-if (
-  appointment.status === "Confirmed" &&
-  status === "Confirmed"
-) {
-  return res.status(400).json({
-    success: false,
-    message: "Appointment is already confirmed",
-  });
-}
+    // Prevent confirming an already confirmed appointment
+    if (
+      appointment.status === "Confirmed" &&
+      status === "Confirmed"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Appointment is already confirmed",
+      });
+    }
 
     appointment.status = status;
     await appointment.save();
@@ -219,6 +227,7 @@ if (
     next(error);
   }
 };
+
 module.exports = {
   createAppointment,
   getMyAppointments,
